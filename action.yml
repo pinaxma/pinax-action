@@ -1,0 +1,12 @@
+name: Pinax
+description: Draws a Pinax theme and saves it to your GitHub profile README.
+inputs:
+  template:
+    description: Which theme to draw, such as "hello".
+    required: true
+  server:
+    description: Address of the Pinax server.
+    default: https://pinax.pinaxma.workers.dev
+runs:
+  using: node24
+  main: index.js
