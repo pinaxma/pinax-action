@@ -10,7 +10,7 @@ Draws a [Pinax](https://github.com/pinaxma) theme and saves it to your GitHub pr
 
 ## What it sends to Pinax
 
-- The theme name.
+- The theme name, your timezone and your tagline.
 - A short-lived identity token from GitHub that says which repo is running.
 
 Your `GITHUB_TOKEN` is never sent.

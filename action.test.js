@@ -56,7 +56,7 @@ test('a full run commits and pushes once, then has nothing to do', async (t) => 
 
   const run = () => new Promise((done) => execFile(process.execPath, [join(import.meta.dirname, 'index.js')], {
     cwd: repo,
-    env: { ...process.env, GITHUB_TOKEN: 'secret-token', INPUT_TEMPLATE: 'hello', INPUT_SERVER: address,
+    env: { ...process.env, GITHUB_TOKEN: 'secret-token', INPUT_TEMPLATE: 'hello', INPUT_TIMEZONE: 'Asia/Kolkata', INPUT_SERVER: address,
       ACTIONS_ID_TOKEN_REQUEST_URL: `${address}/token?v=1`, ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'key' },
   }, (error, output) => done({ code: error?.code ?? 0, output })))
   const commits = () => git('rev-list', '--count', 'origin/main').trim()
@@ -66,7 +66,7 @@ test('a full run commits and pushes once, then has nothing to do', async (t) => 
   assert.match(git('show', 'origin/main:README.md'), /hello\.dark\.svg[\s\S]*# Me\n$/)
   assert.deepEqual(seen, [
     { url: '/token?v=1&audience=pinaxma', auth: 'Bearer key', body: '' },
-    { url: '/api/render', auth: 'Bearer signed', body: '{"template":"hello"}' },
+    { url: '/api/render', auth: 'Bearer signed', body: '{"template":"hello","options":{"timezone":"Asia/Kolkata","tagline":""}}' },
   ])
 
   assert.deepEqual(await run(), { code: 0, output: 'Already up to date.\n' })

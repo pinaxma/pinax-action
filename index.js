@@ -23,7 +23,10 @@ async function main() {
   const { panels } = await getJson(new URL('/api/render', process.env.INPUT_SERVER), {
     method: 'POST',
     headers: { Authorization: `Bearer ${identity}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ template: process.env.INPUT_TEMPLATE }),
+    body: JSON.stringify({
+      template: process.env.INPUT_TEMPLATE,
+      options: { timezone: process.env.INPUT_TIMEZONE || 'UTC', tagline: process.env.INPUT_TAGLINE || '' },
+    }),
   })
 
   // 3. Check everything before changing any file.

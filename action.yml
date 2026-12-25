@@ -4,6 +4,12 @@ inputs:
   template:
     description: Which theme to draw, such as "hello".
     required: true
+  timezone:
+    description: Where you live, such as "Asia/Kolkata". Sets the season and time of day in the picture.
+    default: UTC
+  tagline:
+    description: A short line under your name, 70 characters at most.
+    default: ''
   server:
     description: Address of the Pinax server.
     default: https://pinax.pinaxma.workers.dev
