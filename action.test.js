@@ -33,11 +33,14 @@ test('unsafe answers from the server are refused', () => {
 test('a full run commits and pushes once, then has nothing to do', async (t) => {
   const seen = []
   let panels = [panel]
+  let status = 200
   const server = createServer(async (request, response) => {
     let body = ''
     for await (const chunk of request) body += chunk
     seen.push({ url: request.url, auth: request.headers.authorization, body })
-    response.end(JSON.stringify(request.url.startsWith('/token') ? { value: 'signed' } : { panels }))
+    if (request.url.startsWith('/token')) return response.end('{"value":"signed"}')
+    response.statusCode = status
+    response.end(status === 200 ? JSON.stringify({ panels }) : 'Pinax is down')
   })
   await new Promise((ready) => server.listen(0, '127.0.0.1', ready))
   t.after(() => server.close())
@@ -83,4 +86,12 @@ test('a full run commits and pushes once, then has nothing to do', async (t) => 
   assert.match(refused.output, /^::error::The server sent an unsafe picture/)
   assert.equal(readFileSync(join(repo, 'README.md'), 'utf8'), before)
   assert.equal(git('status', '--porcelain'), '')
+
+  // Pinax is down: the profile keeps its last pictures.
+  status = 503
+  const total = commits()
+  assert.deepEqual(await run(), { code: 1, output: `::error::127.0.0.1:${server.address().port} answered 503. \n` })
+  assert.equal(readFileSync(join(repo, 'README.md'), 'utf8'), before)
+  assert.equal(git('status', '--porcelain'), '')
+  assert.equal(commits(), total)
 })
